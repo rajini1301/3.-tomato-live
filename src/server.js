@@ -1,8 +1,14 @@
-import { app } from './app.js';
-import { seed } from './auth.js';
-import { config } from './config.js';
-import { startWorker } from './dispatch.js';
 
-seed();
-startWorker();
-app().listen(config.port, () => console.log(`Tomato Live on :${config.port}`));
+services:
+  - type: web
+    name: tomato-live
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - { key: DB_FILE, value: "/data/tomato.db" }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: WEBHOOK_SECRET, sync: false }
+      - { key: EVAL_HOOKS, value: "true" }
+      - { key: ADMIN_PASSWORD, sync: false }
+      - { key: DEMO_PASSWORD, sync: false }
